@@ -6,7 +6,7 @@ notHide's agent skills, for Codex, Antigravity and other agents that support `SK
 
 | Skill | What it does | Requires |
 | --- | --- | --- |
-| [mermaid-cli](skills/mermaid-cli) | Renders Mermaid diagrams as SVG, PNG or PDF, or live in HTML reports that keep the Mermaid source. [Details](#mermaid-cli) | Node.js, global `mmdc` |
+| [mermaid-cli](skills/mermaid-cli) | Writes Mermaid source and checks its syntax, renders it live in HTML reports, and exports SVG, PNG or PDF only on request. [Details](#mermaid-cli) | Node.js, global `mmdc` |
 
 ## Install
 
@@ -52,7 +52,7 @@ The symlinks point to the repository, so installed skills update without relinki
 
 ## mermaid-cli
 
-Renders every diagram type Mermaid supports with one consistent theme. It needs Node.js and the global `mmdc` command:
+By default the skill outputs only Mermaid source and checks its syntax. In HTML reports the browser renders the source. It exports SVG, PNG or PDF files only when you explicitly ask, for every diagram type Mermaid supports and with one consistent theme. It needs Node.js and the global `mmdc` command:
 
 ```sh
 npm install -g @mermaid-js/mermaid-cli@12.2.0
@@ -61,6 +61,7 @@ npm install -g @mermaid-js/mermaid-cli@12.2.0
 Once it is installed, ask your agent for a diagram. You can also run the scripts in `skills/mermaid-cli/scripts/` yourself:
 
 ```sh
+check.sh diagram.mmd                # checks syntax only; also accepts Markdown files and - for stdin
 render.sh diagram.mmd diagram.svg   # writes SVG, PNG or PDF
 html.sh report.html                 # renders <pre class="mermaid"> source in the browser; viewing needs network access
 ```
