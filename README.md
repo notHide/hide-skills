@@ -30,48 +30,16 @@ git clone git@github.com:notHide/hide-skills.git "$repo"
 
 ```sh
 repo="$HOME/hide-skills"
-link_skill() {
-  src=$(CDPATH= cd -P "$1" && pwd) || return 1
-  entry="$2/$(basename "$src")"
-  if [ -e "$entry" ] || [ -L "$entry" ]; then
-    current=$(CDPATH= cd -P "$entry" 2>/dev/null && pwd)
-    if [ "$current" = "$src" ]; then
-      echo "已安装: $entry"
-      return 0
-    fi
-    echo "入口已存在，未作修改: $entry" >&2
-    return 1
-  fi
-  mkdir -p "$2" && ln -s "$src" "$entry" && echo "已创建: $entry"
-}
-for skill in "$repo"/skills/*/; do
-  link_skill "$skill" "$HOME/.agents/skills"
-  link_skill "$skill" "$HOME/.gemini/config/skills"
+for dir in "$HOME/.agents/skills" "$HOME/.gemini/config/skills"; do
+  mkdir -p "$dir"
+  for skill in "$repo"/skills/*; do
+    entry="$dir/$(basename "$skill")"
+    [ -e "$entry" ] || ln -s "$skill" "$entry"
+  done
 done
 ```
 
-只使用一个代理时，删去另一行 `link_skill` 调用。只安装某个 Skill 时，将 `"$repo"/skills/*/` 改为该 Skill 的目录，例如 `"$repo/skills/mermaid-cli"`。
-
-命令同时用 `-e` 和 `-L` 检查入口，失效软链也算已存在。不要跳过检查直接执行 `ln -s`：入口是目录时，它会在该目录内部创建链接。
-
-### 3. 处理已有的旧入口
-
-提示“入口已存在，未作修改”时，先核对旧内容，确认可以移走后再备份。备份须放在代理的 Skill 目录之外，否则可能被识别为重复 Skill。
-
-```sh
-skill="mermaid-cli"
-entry="$HOME/.agents/skills/$skill"
-backup="$HOME/skill-backups/codex-$skill"
-if [ -e "$backup" ] || [ -L "$backup" ]; then
-  echo "备份位置已存在，未作修改: $backup" >&2
-elif [ -e "$entry" ] || [ -L "$entry" ]; then
-  mkdir -p "$(dirname "$backup")" && mv "$entry" "$backup" && echo "已备份到: $backup"
-else
-  echo "没有旧入口: $entry"
-fi
-```
-
-将 `skill` 改为提示中的 Skill 名称。Antigravity 的旧入口用同样方式处理，将 `entry` 改为 `$HOME/.gemini/config/skills/$skill`，将 `backup` 改为 `$HOME/skill-backups/antigravity-$skill`。备份后重新执行第 2 步。
+只使用一个代理时，删去另一个代理的目录。只安装某个 Skill 时，将 `"$repo"/skills/*` 改为该 Skill 的目录，例如 `"$repo/skills/mermaid-cli"`。已有入口会跳过，可重复执行。
 
 ## 更新
 
