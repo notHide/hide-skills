@@ -1,32 +1,32 @@
 # hide-skills
 
-notHide 的通用 Agent Skill 仓库，供 Codex、Antigravity 等支持 `SKILL.md` 的代理使用。每个 Skill 放在 `skills/` 下的独立目录中，各代理通过软链引用同一份文件。
+notHide's agent skills, for Codex, Antigravity and other agents that support `SKILL.md`. Each skill lives in its own folder under `skills/`, and every agent uses the same files through symlinks.
 
-## Skills 目录
+## Skills
 
-| Skill | 用途 | 依赖 |
+| Skill | What it does | Requires |
 | --- | --- | --- |
-| [mermaid-cli](skills/mermaid-cli) | 将 Mermaid 源码渲染为 SVG、PNG 或 PDF，也可在 HTML 报告中保留源码，由浏览器实时渲染。[说明](#mermaid-cli) | Node.js、全局 `mmdc` |
+| [mermaid-cli](skills/mermaid-cli) | Renders Mermaid diagrams as SVG, PNG or PDF, or live in HTML reports that keep the Mermaid source. [Details](#mermaid-cli) | Node.js, global `mmdc` |
 
-## 安装
+## Install
 
-以下命令使用 `$HOME/hide-skills`。要放在其他目录时，修改各代码块中的 `repo`。各 Skill 的依赖需另行安装，见对应说明。
+The commands below use `$HOME/hide-skills`. To use another location, change `repo` in each code block. Install each skill's requirements separately, as described in its section.
 
-### 1. 克隆仓库
+### 1. Clone the repository
 
 ```sh
 repo="$HOME/hide-skills"
 git clone git@github.com:notHide/hide-skills.git "$repo"
 ```
 
-### 2. 创建入口
+### 2. Link the skills
 
-| 代理 | 用户级 Skill 目录 |
+| Agent | User-level skills folder |
 | --- | --- |
 | Codex | `~/.agents/skills/` |
 | Antigravity | `~/.gemini/config/skills/` |
 
-以下命令将仓库中的所有 Skill 安装到两个代理：
+This links every skill in the repository for both agents:
 
 ```sh
 repo="$HOME/hide-skills"
@@ -39,42 +39,42 @@ for dir in "$HOME/.agents/skills" "$HOME/.gemini/config/skills"; do
 done
 ```
 
-只使用一个代理时，删去另一个代理的目录。只安装某个 Skill 时，将 `"$repo"/skills/*` 改为该 Skill 的目录，例如 `"$repo/skills/mermaid-cli"`。已有入口会跳过，可重复执行。
+If you use only one agent, remove the other agent's folder. To install a single skill, replace `"$repo"/skills/*` with its folder, for example `"$repo/skills/mermaid-cli"`. Existing entries are skipped, so you can run this again safely.
 
-## 更新
+## Update
 
 ```sh
 repo="$HOME/hide-skills"
 git -C "$repo" pull --ff-only
 ```
 
-入口软链指向仓库目录，已安装的 Skill 更新后无需重建入口。仓库新增 Skill 时，重新执行安装第 2 步。
+The symlinks point to the repository, so installed skills update without relinking. When the repository gains a new skill, run install step 2 again.
 
 ## mermaid-cli
 
-用统一主题生成 Mermaid 支持的各类图。需要 Node.js 和全局 `mmdc`：
+Renders every diagram type Mermaid supports with one consistent theme. It needs Node.js and the global `mmdc` command:
 
 ```sh
 npm install -g @mermaid-js/mermaid-cli@12.2.0
 ```
 
-安装后直接让代理画图即可。也可以手动运行 `skills/mermaid-cli/scripts/` 中的脚本：
+Once it is installed, ask your agent for a diagram. You can also run the scripts in `skills/mermaid-cli/scripts/` yourself:
 
 ```sh
-render.sh 流程图.mmd 流程图.svg   # 输出 SVG、PNG 或 PDF
-html.sh 报告.html                 # 让报告中的 <pre class="mermaid"> 源码在浏览器中渲染，查看时需联网
+render.sh diagram.mmd diagram.svg   # writes SVG, PNG or PDF
+html.sh report.html                 # renders <pre class="mermaid"> source in the browser; viewing needs network access
 ```
 
-要让代理画图时默认使用此 Skill，将下面这条规则加入 Codex 的 `~/.codex/AGENTS.md` 和 Antigravity 的 `~/.gemini/GEMINI.md`：
+To make agents use this skill for diagrams by default, add this rule to `~/.codex/AGENTS.md` for Codex and `~/.gemini/GEMINI.md` for Antigravity:
 
 ```text
-生成流程图、架构图等 Mermaid CLI 支持的任何图时，默认优先使用 mermaid-cli Skill，只有用户明确要求禁用时才停用该 Skill。
+When generating flowcharts, architecture diagrams or any other diagram Mermaid CLI supports, use the mermaid-cli skill by default. Skip it only when the user explicitly asks you to.
 ```
 
-主题配置在 `config.json`，详细用法和限制见 [SKILL.md](skills/mermaid-cli/SKILL.md)。
+The theme is set in `config.json`. See [SKILL.md](skills/mermaid-cli/SKILL.md) for detailed usage and limits.
 
-## 新增 Skill
+## Adding a skill
 
-1. 创建 `skills/<name>/SKILL.md`，文件开头的 YAML 写明 `name` 和 `description`，`name` 与目录名相同。脚本和配置放在同一目录内。
-2. 在“Skills 目录”表中增加一行。需要说明依赖或用法时，增加以 Skill 名称为标题的一节。
-3. 执行安装第 2 步创建入口。
+1. Create `skills/<name>/SKILL.md` with `name` and `description` in its YAML front matter. `name` must match the folder name. Keep the skill's scripts and config in the same folder.
+2. Add a row to the [Skills](#skills) table. If the skill has requirements or usage to explain, add a section named after it.
+3. Run install step 2 to link it.
