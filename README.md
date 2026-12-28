@@ -52,83 +52,26 @@ git -C "$repo" pull --ff-only
 
 ## mermaid-cli
 
-### 依赖
-
-需要 Node.js、npm 和全局 `mmdc`。缺少 `mmdc` 时安装：
+用统一主题生成 Mermaid 支持的各类图。需要 Node.js 和全局 `mmdc`：
 
 ```sh
 npm install -g @mermaid-js/mermaid-cli@12.2.0
 ```
 
-核对路径和版本，`mmdc` 应为 12.2.0：
+安装后直接让代理画图即可。也可以手动运行 `skills/mermaid-cli/scripts/` 中的脚本：
 
 ```sh
-node --version
-npm --version
-command -v mmdc
-mmdc --version
+render.sh 流程图.mmd 流程图.svg   # 输出 SVG、PNG 或 PDF
+html.sh 报告.html                 # 让报告中的 <pre class="mermaid"> 源码在浏览器中渲染，查看时需联网
 ```
 
-### 设为默认优先
-
-将下面这条规则追加到 Codex 的 `~/.codex/AGENTS.md` 和 Antigravity 的 `~/.gemini/GEMINI.md`。保留文件原有内容，只在末尾追加。已有同义规则时跳过。
+要让代理画图时默认使用此 Skill，将下面这条规则加入 Codex 的 `~/.codex/AGENTS.md` 和 Antigravity 的 `~/.gemini/GEMINI.md`：
 
 ```text
 生成流程图、架构图等 Mermaid CLI 支持的任何图时，默认优先使用 mermaid-cli Skill，只有用户明确要求禁用时才停用该 Skill。
 ```
 
-### 使用
-
-可在任意目录调用。示例使用 Codex 入口，只安装了 Antigravity 时改用对应入口。执行前确认当前目录可写，且没有同名的 `.mmd` 和输出文件。
-
-流程图：
-
-```sh
-render="$HOME/.agents/skills/mermaid-cli/scripts/render.sh"
-printf '%s\n' 'flowchart LR' '  A[请求] --> B[响应]' > "流程图.mmd"
-"$render" "流程图.mmd" "流程图.svg"
-```
-
-从标准输入生成时序图：
-
-```sh
-render="$HOME/.agents/skills/mermaid-cli/scripts/render.sh"
-printf '%s\n' 'sequenceDiagram' '  Client->>Server: Request' '  Server-->>Client: Response' > "时序图.mmd"
-"$render" - "时序图.svg" < "时序图.mmd"
-```
-
-思维导图：
-
-```sh
-render="$HOME/.agents/skills/mermaid-cli/scripts/render.sh"
-printf '%s\n' 'mindmap' '  root((项目计划))' '    开发' '    测试' > "思维导图.mmd"
-"$render" "思维导图.mmd" "思维导图.svg"
-```
-
-将输出扩展名改为 `.png` 或 `.pdf` 可生成对应格式。
-
-HTML 报告：每张图写成 `<pre class="mermaid">`，内容为 Mermaid 源码，`&` 和 `<` 分别写为 `&amp;` 和 `&lt;`。然后运行：
-
-```sh
-html="$HOME/.agents/skills/mermaid-cli/scripts/html.sh"
-"$html" "报告.html"
-```
-
-脚本直接在报告中写入渲染代码，并用浏览器检查每张图。全部通过才修改文件。修改图的源码后重新运行即可。
-
-### 配置与限制
-
-| 图种 | layout | look | theme |
-| --- | --- | --- | --- |
-| 思维导图（`mindmap`） | `tidy-tree` | `neo` | `redux-color` |
-| 其他图种 | `elk` | `neo` | `redux-color` |
-
-- `config.json` 保存 `elk`、`neo`、`redux-color` 三项配置。两个脚本仅在渲染思维导图时临时覆盖 `layout`，不修改该文件。
-- 直接运行 `mmdc` 不会加载此配置，请通过 `render.sh` 或 `html.sh` 生成。
-- `render.sh` 在输出文件或链接已存在时拒绝执行，不会覆盖。`html.sh` 直接修改传入的报告。
-- HTML 报告从 jsDelivr 加载 Mermaid JS，打开时需要联网。ZenUML 和 Font Awesome 图标只能用 `render.sh`。
-- 源码含 YAML 前置区或 `%%{init}%%` 等内联指令时拒绝执行。
-- 输出目录所在的文件系统须支持硬链接。
+主题配置在 `config.json`，详细用法和限制见 [SKILL.md](skills/mermaid-cli/SKILL.md)。
 
 ## 新增 Skill
 
