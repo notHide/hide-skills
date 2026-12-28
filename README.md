@@ -10,10 +10,11 @@ hide-skills/
         ├── SKILL.md
         ├── config.json
         └── scripts/
+            ├── html.sh
             └── render.sh
 ```
 
-`mermaid-cli` 通过官方 `mmdc` 将 Mermaid 源码渲染为 SVG、PNG 或 PDF。
+`mermaid-cli` 通过官方 `mmdc` 将 Mermaid 源码渲染为 SVG、PNG 或 PDF，也可在 HTML 报告中保留 Mermaid 源码，由浏览器实时渲染。
 
 ## 前置依赖
 
@@ -128,6 +129,15 @@ printf '%s\n' 'mindmap' '  root((项目计划))' '    开发' '    测试' > "�
 
 将输出扩展名改为 `.png` 或 `.pdf` 可生成对应格式。
 
+HTML 报告：每张图写成 `<pre class="mermaid">`，内容为 Mermaid 源码，`&` 和 `<` 分别写为 `&amp;` 和 `&lt;`。然后运行：
+
+```sh
+html="$HOME/.agents/skills/mermaid-cli/scripts/html.sh"
+"$html" "报告.html"
+```
+
+脚本直接在报告中写入渲染代码，并用浏览器检查每张图。全部通过才修改文件。修改图的源码后重新运行即可。
+
 ## 配置与限制
 
 | 图种 | layout | look | theme |
@@ -135,9 +145,10 @@ printf '%s\n' 'mindmap' '  root((项目计划))' '    开发' '    测试' > "�
 | 思维导图（`mindmap`） | `tidy-tree` | `neo` | `redux-color` |
 | 其他图种 | `elk` | `neo` | `redux-color` |
 
-- `config.json` 保存 `elk`、`neo`、`redux-color` 三项配置。`render.sh` 仅在渲染思维导图时临时覆盖 `layout`，不修改该文件。
-- 直接运行 `mmdc` 不会加载此配置，请通过 `render.sh` 生成。
-- 输出文件或链接已存在时拒绝执行，不会覆盖。
+- `config.json` 保存 `elk`、`neo`、`redux-color` 三项配置。两个脚本仅在渲染思维导图时临时覆盖 `layout`，不修改该文件。
+- 直接运行 `mmdc` 不会加载此配置，请通过 `render.sh` 或 `html.sh` 生成。
+- `render.sh` 在输出文件或链接已存在时拒绝执行，不会覆盖。`html.sh` 直接修改传入的报告。
+- HTML 报告从 jsDelivr 加载 Mermaid JS，打开时需要联网。ZenUML 和 Font Awesome 图标只能用 `render.sh`。
 - 源码含 YAML 前置区或 `%%{init}%%` 等内联指令时拒绝执行。
 - 输出目录所在的文件系统须支持硬链接。
 
